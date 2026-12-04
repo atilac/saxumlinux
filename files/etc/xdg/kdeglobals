@@ -1,0 +1,42 @@
+# Lockdown do Plasma — Saxum. Item 12: aparência é do usuário,
+# estrutura é do produto.
+#
+# [$i] marca o grupo ou a chave como imutável: o usuário não
+# sobrescreve nem editando os arquivos da própria home.
+#
+# ATENÇÃO: a cobertura do Kiosk no Plasma 6 é desigual e mal
+# documentada. Valide chave por chave em hardware real. Para as que
+# não têm chave de kiosk, a saída é esconder o módulo do System
+# Settings ou remover o .desktop correspondente.
+
+[KDE Action Restrictions][$i]
+# Sem fuga pro shell
+shell_access=false
+run_command=false
+# Sessões paralelas estão fora do modelo do Saxum
+action/start_new_session=false
+action/switch_user=false
+action/lock_screen=true
+# Item 19 — REVISÃO IMPORTANTE.
+#
+# A chave plasma/plasmashell/unlockedDesktop=false estava AQUI e saiu.
+# Ela é global demais: desliga o modo de edição do painel E do
+# desktop de uma vez, e os dois têm risco completamente diferente.
+#
+#   desktop bagunçado  -> cosmético, reversível, não bloqueia nada
+#   painel sem relógio -> beco sem saída, sem recuperação óbvia
+#
+# Só o segundo justifica trava. O mecanismo correto é immutability
+# POR CONTAINMENT, não restrição global de kiosk:
+#
+#   containment do painel  -> immutability=2 (SystemImmutable)
+#   containment do desktop -> immutability=0 (Mutable)
+#
+# Item 10 segue valendo: ícones no desktop permitidos. Agora widgets
+# no desktop também.
+
+[General][$i]
+widgetStyle=Breeze
+
+[KDE][$i]
+SingleClick=false

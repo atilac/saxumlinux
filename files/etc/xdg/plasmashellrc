@@ -1,0 +1,24 @@
+# Painéis e widgets do Saxum — item 19.
+#
+# ╔═══════════════════════════════════════════════════════════════╗
+# ║ CORREÇÃO: a versão anterior deste arquivo tinha               ║
+# ║   [General] immutability=2                                    ║
+# ║ e eu não tenho confiança de que essa chave exista nesse       ║
+# ║ lugar. immutability é propriedade POR CONTAINMENT, e vive em  ║
+# ║ plasma-org.kde.plasma.desktop-appletsrc, sob                  ║
+# ║   [Containments][N] immutability=                             ║
+# ║ onde N varia por máquina e por número de monitores.           ║
+# ╚═══════════════════════════════════════════════════════════════╝
+#
+# O que precisa valer:
+#   containment do PAINEL   immutability=2   travado
+#   containment do DESKTOP  immutability=0   livre
+#
+# Como resolver na máquina de teste:
+#   1. tools/capture-config.sh before
+#   2. travar os widgets do painel pela interface
+#   3. tools/capture-config.sh after
+#   4. ler em qual containment a chave caiu e como foi escrita
+#
+# Até isso ser verificado, este arquivo fica deliberadamente vazio —
+# chave inventada que falha em silêncio é pior que chave ausente.

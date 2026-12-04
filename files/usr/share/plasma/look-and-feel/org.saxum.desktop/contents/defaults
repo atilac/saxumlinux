@@ -1,0 +1,26 @@
+# Valores padrão do Saxum — o que o usuário RECEBE.
+# O que ele NÃO PODE MUDAR está em /etc/xdg/kdeglobals, com [$i].
+
+# Tema padrão: CLARO (decidido). Escuro fica a um clique pro usuário,
+# em Ajustes > Aparência — item 12, lado livre da divisão.
+[kdeglobals][General]
+ColorScheme=SaxumLight
+
+[kdeglobals][KDE]
+widgetStyle=Breeze
+
+[plasmarc][Theme]
+name=default
+
+# Item 8 — botões à direita, como no Windows
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.breeze
+theme=Breeze
+ButtonsOnLeft=M
+ButtonsOnRight=IAX
+
+[kwinrc][Windows]
+FocusPolicy=ClickToFocus
+
+[ksplashrc][KSplash]
+Theme=org.saxum.desktop

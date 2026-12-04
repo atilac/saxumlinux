@@ -1,0 +1,8 @@
+# Faz o duplo clique num .exe cair no Visor, sem o diálogo
+# "escolha um aplicativo". É esta linha que separa "Wine instalado"
+# de "programa de Windows abre".
+[Default Applications]
+application/x-ms-dos-executable=visor-open.desktop
+application/vnd.microsoft.portable-executable=visor-open.desktop
+application/x-msi=visor-open.desktop
+application/x-ms-shortcut=visor-open.desktop

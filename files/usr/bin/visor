@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# visor — abre um programa de Windows no Saxum.
+#
+# Um ambiente isolado por aplicativo: desinstalar é apagar uma pasta,
+# e um instalador ruim não contamina os outros programas.
+#
+# O umu-launcher cuida de baixar e versionar o Proton e de aplicar as
+# correções do protonfixes específicas daquele aplicativo.
+
+set -euo pipefail
+
+EXE="${1:?uso: visor CAMINHO.exe}"
+[[ -f "$EXE" ]] || { echo "visor: arquivo não encontrado: $EXE" >&2; exit 1; }
+
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}/visor"
+
+# id do ambiente = nome do arquivo sem versão, arquitetura nem sufixo
+# de instalador. "npp.8.6.2.Installer.x64.exe" -> "npp"
+base="$(basename -- "$EXE")"
+id="$(printf '%s' "${base%.*}" \
+      | tr '[:upper:]' '[:lower:]' \
+      | sed -E 's/[._-]*(installer|install|setup|x64|x86|win(32|64)?|amd64)//g
+                s/[0-9][0-9.]*$//
+                s/[^a-z0-9]+/-/g
+                s/^-+|-+$//g')"
+id="${id:-app}"
+
+PFX="$DATA/apps/$id/pfx"
+mkdir -p "$PFX"
+
+echo "visor: $base → ambiente '$id'" >&2
+
+export WINEPREFIX="$PFX"
+export GAMEID="${VISOR_GAMEID:-umu-default}"
+export PROTONPATH="${VISOR_PROTON:-GE-Proton}"
+
+# TODO(sandbox): embrulhar em bubblewrap. Os binds necessários são
+# /usr e /etc read-only, $PFX read-write, mais os sockets de Wayland,
+# PipeWire e D-Bus e os devices de GPU em /dev/dri. Fica de fora até
+# ser testado em hardware real — wrapper de sandbox meio certo é pior
+# que nenhum, porque falha de um jeito que parece bug do programa.
+exec umu-run "$EXE"

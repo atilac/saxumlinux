@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "org.saxum.desktop",
+    "Name": "Saxum",
+    "Description": "Aparência e layout padrão do Saxum",
+    "License": "GPL-3.0-or-later",
+    "Version": "0.1.0",
+    "Website": "https://github.com/atilac/saxumlinux"
+  },
+  "X-KDE-PluginInfo-Category": "Look and Feel",
+  "X-Plasma-MainScript": "defaults"
+}

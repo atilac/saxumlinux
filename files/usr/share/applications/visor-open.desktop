@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Visor
+Name[pt_BR]=Visor
+Comment=Open a Windows program
+Comment[pt_BR]=Abrir um programa de Windows
+Exec=visor %f
+Icon=visor
+Terminal=false
+# Fora do menu: o Visor não é um app que se abre, é o que atende o .exe
+NoDisplay=true
+MimeType=application/x-ms-dos-executable;application/vnd.microsoft.portable-executable;application/x-msi;application/x-ms-shortcut;

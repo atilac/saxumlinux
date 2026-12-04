@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# saxum-clock-format — ordem da data seguindo o idioma escolhido na
+# instalação.  Item 20.
+#
+# O Plasma só oferece shortDate (03/12/2026) e longDate (sexta-feira,
+# 3 de dezembro de 2026). O formato do Saxum — dia e mês abreviados —
+# não existe como opção, então o padrão é montado aqui, derivando a
+# ORDEM do locale em vez de fixá-la.
+#
+#   pt_BR, en_GB, de, fr, es...  sex 3 dez 2026     (D M A)
+#   en_US                        Fri Dec 3 2026     (M D A)
+#   ja, zh, ko, hu, lt           2026 dez 3 sex     (A M D)
+
+set -euo pipefail
+
+STAMP="${XDG_STATE_HOME:-$HOME/.local/state}/saxum/clock-format.done"
+[[ -f "$STAMP" ]] && exit 0
+
+# d_fmt do glibc traz a ordem canônica do locale.
+#   pt_BR -> "%d/%m/%Y"      en_US -> "%m/%d/%Y"      ja_JP -> "%Y/%m/%d"
+d_fmt="$(locale -k LC_TIME 2>/dev/null | sed -n 's/^d_fmt="\(.*\)"$/\1/p')"
+
+pos() { local s="${d_fmt%%$1*}"; [[ "$s" == "$d_fmt" ]] && echo 99 || echo "${#s}"; }
+pd=$(pos '%d'); pm=$(pos '%m'); py=$(pos '%Y')
+
+if   (( py < pm && py < pd )); then fmt="yyyy MMM d ddd"   # A M D
+elif (( pm < pd ));            then fmt="ddd MMM d yyyy"   # M D A
+else                                fmt="ddd d MMM yyyy"   # D M A — padrão
+fi
+
+# TODO(validar): confirmar que evaluateScript aceita este alcance e
+# que "Appearance" é o grupo certo. Se o applet do relógio não for
+# encontrado, isto falha em silêncio — por isso o log abaixo.
+qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
+  for (var i in panelIds) {
+    var p = panelById(panelIds[i]);
+    for (var j in p.widgetIds) {
+      var w = p.widgetById(p.widgetIds[j]);
+      if (w.type == 'org.kde.plasma.digitalclock') {
+        w.currentConfigGroup = ['Appearance'];
+        w.writeConfig('dateFormat', 'custom');
+        w.writeConfig('customDateFormat', '$fmt');
+        w.reloadConfig();
+      }
+    }
+  }" || { echo "saxum-clock-format: evaluateScript falhou" >&2; exit 1; }
+
+mkdir -p "$(dirname "$STAMP")" && touch "$STAMP"
+echo "saxum-clock-format: locale d_fmt='$d_fmt' -> '$fmt'" >&2

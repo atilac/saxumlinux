@@ -1,0 +1,63 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  # O Bazzite publica imagem nova todo dia. Reconstruir diariamente
+  # mantém o Saxum em cima de kernel e Mesa atuais sem trabalho manual.
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+env:
+  IMAGE: saxum
+  REGISTRY: ghcr.io/${{ github.repository_owner }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Imagem de SO passa de 15 GB montada e o runner vem com pouco
+      # espaço livre. Sem este passo o build morre por disco cheio —
+      # é a forma mais comum de falhar aqui.
+      - name: Liberar espaço no runner
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: false
+
+      - name: Build
+        id: build
+        uses: redhat-actions/buildah-build@v2
+        with:
+          image: ${{ env.IMAGE }}
+          tags: stable ${{ github.sha }}
+          containerfiles: ./Containerfile
+          oci: true
+
+      - name: Login no ghcr.io
+        uses: redhat-actions/podman-login@v1
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Só publica no push e no agendado; PR apenas valida o build.
+      - name: Push
+        if: github.event_name != 'pull_request'
+        uses: redhat-actions/push-to-registry@v2
+        with:
+          image: ${{ steps.build.outputs.image }}
+          tags: ${{ steps.build.outputs.tags }}
+          registry: ${{ env.REGISTRY }}

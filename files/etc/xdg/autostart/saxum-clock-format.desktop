@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Saxum: formato de data
+Exec=/usr/libexec/saxum-clock-format
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2
+NoDisplay=true

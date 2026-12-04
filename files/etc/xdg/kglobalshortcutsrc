@@ -1,0 +1,29 @@
+# Atalhos do Windows — item 11.
+#
+# Formato: acao=atalho,padrao_de_fabrica,descricao
+#
+# ATENÇÃO: os nomes de ação abaixo são o que eu espero, não o que eu
+# verifiquei. NÃO confie nesta lista — use o fluxo de captura:
+#
+#   1. tools/capture-config.sh before
+#   2. configure os cinco atalhos em Ajustes do Sistema > Atalhos
+#   3. tools/capture-config.sh after
+#   4. cole aqui o que o Plasma realmente escreveu
+#
+# Nome de ação errado falha em silêncio: o atalho simplesmente não
+# funciona e nada aparece em log nenhum.
+
+[plasmashell]
+activate application launcher=Meta,Meta,Activate Application Launcher
+
+[kwin]
+Show Desktop=Meta+D,Meta+D,Peek at Desktop
+
+[services][org.kde.dolphin.desktop]
+_launch=Meta+E
+
+[services][org.kde.plasma-systemmonitor.desktop]
+_launch=Ctrl+Shift+Esc
+
+[services][org.kde.spectacle.desktop]
+RectangularRegionScreenShot=Meta+Shift+S

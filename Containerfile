@@ -54,23 +54,16 @@ RUN command -v umu-run >/dev/null 2>&1 || dnf install -y umu-launcher
 
 # ─────────────────────────────────────────────────────────────────
 # 5. Fechamento
+#
+# "ostree container commit" NÃO entra aqui. Ele é o comando legado da
+# era rpm-ostree e falha nesta imagem com "Not in an ostree-based
+# container environment" — confirmado no build 47441927512. Muito
+# tutorial de imagem bootc ainda manda rodar; é instrução velha.
+#
+# "bootc container lint" é o substituto e passa. Fica como porteiro
+# de verdade: se a imagem não for bootável, o build quebra aqui em
+# vez de quebrar na máquina de alguém.
 # ─────────────────────────────────────────────────────────────────
 RUN dnf clean all \
- && rm -rf /var/cache/* /var/lib/dnf /tmp/*
-
-# DIAGNÓSTICO (temporário): a primeira tentativa juntou
-# "ostree container commit && bootc container lint" num só RUN e
-# quebrou com "Not in an ostree-based container environment", sem
-# dizer qual dos dois. Rodando separado e sem derrubar o build.
-RUN set +e; \
-    echo "=== ostree ==="; \
-    if command -v ostree >/dev/null; then \
-      ostree container commit && echo "OK: ostree container commit" \
-                              || echo "FALHOU: ostree container commit"; \
-    else echo "AUSENTE: ostree"; fi; \
-    echo "=== bootc ==="; \
-    if command -v bootc >/dev/null; then \
-      bootc container lint && echo "OK: bootc container lint" \
-                           || echo "FALHOU: bootc container lint"; \
-    else echo "AUSENTE: bootc"; fi; \
-    true
+ && rm -rf /var/cache/* /var/lib/dnf /tmp/* \
+ && bootc container lint

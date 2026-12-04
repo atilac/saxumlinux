@@ -21,7 +21,7 @@ jobs:
       packages: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # Imagem de SO passa de 15 GB montada e o runner vem com pouco
       # espaço livre. Sem este passo o build morre por disco cheio —

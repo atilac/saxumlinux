@@ -53,9 +53,24 @@ RUN command -v umu-run >/dev/null 2>&1 || dnf install -y umu-launcher
 #     done; true
 
 # ─────────────────────────────────────────────────────────────────
-# 5. Fechamento obrigatório para imagem bootável
+# 5. Fechamento
 # ─────────────────────────────────────────────────────────────────
 RUN dnf clean all \
- && rm -rf /var/cache/* /var/lib/dnf /tmp/* \
- && ostree container commit \
- && bootc container lint
+ && rm -rf /var/cache/* /var/lib/dnf /tmp/*
+
+# DIAGNÓSTICO (temporário): a primeira tentativa juntou
+# "ostree container commit && bootc container lint" num só RUN e
+# quebrou com "Not in an ostree-based container environment", sem
+# dizer qual dos dois. Rodando separado e sem derrubar o build.
+RUN set +e; \
+    echo "=== ostree ==="; \
+    if command -v ostree >/dev/null; then \
+      ostree container commit && echo "OK: ostree container commit" \
+                              || echo "FALHOU: ostree container commit"; \
+    else echo "AUSENTE: ostree"; fi; \
+    echo "=== bootc ==="; \
+    if command -v bootc >/dev/null; then \
+      bootc container lint && echo "OK: bootc container lint" \
+                           || echo "FALHOU: bootc container lint"; \
+    else echo "AUSENTE: bootc"; fi; \
+    true

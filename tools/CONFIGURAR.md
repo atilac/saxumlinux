@@ -7,31 +7,48 @@ Ninguém adivinha nome de chave. Você clica, o Plasma escreve, a gente lê.
 
 ## A bancada
 
-Fedora KDE **aarch64** numa VM UTM no Mac Apple Silicon, pelo framework
-de virtualização da Apple — velocidade nativa, de graça.
+Fedora KDE **aarch64** numa VM no Mac Apple Silicon — VMware Fusion Pro
+(gratuito) ou UTM, os dois em modo de virtualização nativa.
 
 Pode parecer errado usar ARM pra um sistema x86-64, mas não é: as chaves
 de configuração do Plasma são **idênticas nas duas arquiteturas**. A VM
 não vira Saxum, ela é só onde você desenha.
 
+**Clipboard entre Mac e VM não funciona em sessão Wayland** — o
+open-vm-tools depende de X11. A saída é entrar por SSH a partir do
+Terminal do Mac, e aí copiar e colar volta a ser nativo:
+
+```sh
+# na VM, uma vez
+sudo systemctl enable --now sshd
+ip -4 addr show | grep inet        # o endereco vem sem a mascara /24
+
+# no Mac
+ssh usuario@IP-DA-VM
+export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus
+```
+
+Esse `export` é obrigatório por conexão: sem ele o script não enxerga a
+sessão do Plasma e a seção do layout volta vazia.
+
 Nada a instalar além do git: o script fala com o Plasma via `gdbus`,
 que vem com o glib e já está presente. O nome do binário `qdbus` muda
 entre distros e versões do Qt, então evitamos depender dele.
 
-Se o UTM permitir snapshot, tire um com o sistema limpo — assim você
-refaz a captura do zero quantas vezes quiser.
+Se o hypervisor permitir snapshot, tire um com o sistema limpo — assim
+você refaz a captura do zero quantas vezes quiser.
 
 ## O ciclo
 
+Configure o desktop clicando, pela lista abaixo. No fim, um comando só:
+
 ```sh
-git clone https://github.com/atilac/saxumlinux && cd saxumlinux
-./tools/capture-config.sh before      # 1. antes de tocar em nada
-#                                       2. configure pela lista abaixo
-./tools/capture-config.sh after       # 3. gera a captura
+cd ~/saxumlinux && git pull && ./tools/capture-config.sh final
 ```
 
-Me mande o arquivo inteiro que ele imprime. **Não edite nada antes** —
-o ruído me ajuda a saber o que descartar.
+Ele lê o estado final dos arquivos, sem depender de foto prévia. Mande a
+saída inteira. **Não edite nada antes** — o ruído me ajuda a saber o que
+descartar.
 
 ## A lista
 
@@ -39,6 +56,8 @@ Ordem pensada pra você não ter que voltar em nenhuma tela.
 
 ### Barra de tarefas — itens 1, 2, 3, 4, 13..18
 Clique direito no painel → Editar painel
+
+O ícone do lançador já foi aplicado por comando; não precisa mexer nele.
 
 - [ ] Altura **58 px**, largura total, **ancorado na borda** (não flutuante)
 - [ ] Ocultamento: **sempre visível**

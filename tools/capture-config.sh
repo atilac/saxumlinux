@@ -73,5 +73,47 @@ case "${1:-}" in
     echo ">>> salvo em $OUT — mande este arquivo inteiro"
     ;;
 
-  *) echo "uso: $0 {before|after}" >&2; exit 1 ;;
+  final)
+    # Le o ESTADO FINAL, sem depender de foto previa.
+    # Mais confiavel que o diff: mostra tambem as chaves que ja
+    # estavam certas por padrao, que um diff nunca revelaria.
+    OUT="$SNAP/final.txt"
+    mkdir -p "$SNAP"
+    {
+      for f in kdeglobals plasmashellrc kwinrc \
+               plasma-org.kde.plasma.desktop-appletsrc; do
+        echo "###############################################"
+        echo "# $f"
+        echo "###############################################"
+        if [[ -f "$CFG/$f" ]]; then
+          grep -vE '^\s*$' "$CFG/$f"
+        else
+          echo "(ausente)"
+        fi
+        echo
+      done
+
+      echo "###############################################"
+      echo "# kglobalshortcutsrc  (so atalhos definidos)"
+      echo "###############################################"
+      # a maior parte do arquivo e "acao=none,none,Descricao" — ruido puro
+      grep -vE '=none,none,|^\s*$' "$CFG/kglobalshortcutsrc" 2>/dev/null \
+        || echo "(ausente)"
+
+      echo
+      echo "###############################################"
+      echo "# LAYOUT DO PAINEL"
+      echo "###############################################"
+      if command -v qdbus6 >/dev/null; then
+        qdbus6 org.kde.plasmashell /PlasmaShell \
+          org.kde.PlasmaShell.dumpCurrentLayoutJS 2>&1
+      else
+        echo "qdbus6 ausente: sudo dnf install qt6-qttools"
+      fi
+    } | tee "$OUT"
+    echo
+    echo ">>> salvo em $OUT"
+    ;;
+
+  *) echo "uso: $0 {before|after|final}" >&2; exit 1 ;;
 esac

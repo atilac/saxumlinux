@@ -44,7 +44,9 @@ panel.height    = 58;         // 44px de ícone + respiro = cara de dock
 panel.hiding    = "none";     // padrão; usuário troca pelos Ajustes (item 1)
 
 // ── Esquerda: lançador travado na primeira posição ──
-panel.addWidget("org.kde.plasma.kickoff");
+var kickoff = panel.addWidget("org.kde.plasma.kickoff");
+kickoff.currentConfigGroup = ["General"];
+kickoff.writeConfig("icon", "org.saxum.launcher");
 
 // ── Fixados + abertos — item 4 ──
 // Visor saiu daqui de propósito: ícone chamado "Visor" no dock

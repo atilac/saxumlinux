@@ -28,6 +28,7 @@ kernel, Mesa, Plasma e Proton continuam sendo mantidos pelo upstream.
 | Ordem do grupo direito (item 17) | pronto |
 | Notificações (item 18) | estágio 1 pronto; painel lateral é estágio 2 |
 | Painel travado / desktop livre (item 19) | decidido; `immutability` por containment **a verificar** |
+| Ícone do lançador | pronto — `org.saxum.launcher`, gerado por `tools/gen-launcher-icon.py` |
 | Relógio + calendário (item 20) | formato por locale pronto, **nunca executado**; popup estilizado é estágio 2 |
 | Sandbox com bubblewrap | **não feito** — ver TODO em `files/usr/bin/visor` |
 | Ajustes Saxum | **não feito** — abriga o gerenciamento do Visor |

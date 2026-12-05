@@ -11,6 +11,15 @@
 
 set -euo pipefail
 
+
+# O binario do qdbus muda de nome entre distros e versoes do Qt.
+# gdbus vem com o glib e esta sempre presente — usamos ele como base.
+plasma_script() {
+  gdbus call --session --dest org.kde.plasmashell \
+    --object-path /PlasmaShell \
+    --method org.kde.PlasmaShell."$1" 2>&1
+}
+
 SNAP="${XDG_CACHE_HOME:-$HOME/.cache}/saxum-capture"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 
@@ -52,13 +61,7 @@ case "${1:-}" in
       echo "###############################################"
       echo "# 3. LAYOUT DO PAINEL  (vai pro layout.js)"
       echo "###############################################"
-      if command -v qdbus6 >/dev/null; then
-        qdbus6 org.kde.plasmashell /PlasmaShell \
-          org.kde.PlasmaShell.dumpCurrentLayoutJS 2>&1 \
-          || echo "dumpCurrentLayoutJS indisponível — tente qdbus ou qdbus-qt6"
-      else
-        echo "qdbus6 não encontrado. Instale: sudo dnf install qt6-qttools"
-      fi
+      plasma_script dumpCurrentLayoutJS
 
       echo
       echo "###############################################"
@@ -104,12 +107,7 @@ case "${1:-}" in
       echo "###############################################"
       echo "# LAYOUT DO PAINEL"
       echo "###############################################"
-      if command -v qdbus6 >/dev/null; then
-        qdbus6 org.kde.plasmashell /PlasmaShell \
-          org.kde.PlasmaShell.dumpCurrentLayoutJS 2>&1
-      else
-        echo "qdbus6 ausente: sudo dnf install qt6-qttools"
-      fi
+      plasma_script dumpCurrentLayoutJS
     } | tee "$OUT"
     echo
     echo ">>> salvo em $OUT"

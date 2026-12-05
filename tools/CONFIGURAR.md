@@ -14,9 +14,9 @@ Pode parecer errado usar ARM pra um sistema x86-64, mas não é: as chaves
 de configuração do Plasma são **idênticas nas duas arquiteturas**. A VM
 não vira Saxum, ela é só onde você desenha.
 
-```sh
-sudo dnf install -y qt6-qttools     # fornece o qdbus6
-```
+Nada a instalar além do git: o script fala com o Plasma via `gdbus`,
+que vem com o glib e já está presente. O nome do binário `qdbus` muda
+entre distros e versões do Qt, então evitamos depender dele.
 
 Se o UTM permitir snapshot, tire um com o sistema limpo — assim você
 refaz a captura do zero quantas vezes quiser.
